@@ -1,0 +1,435 @@
+/* ============================================================
+   macos-retro-vue.css — L1 基座层（P0）
+   复古 Mac OS × Neo-Brutalism × 像素极客风 · shadcn-vue 主题基座
+   引入顺序：tailwindcss / tw-animate-css 之后。
+   铁律来源：macos-retro-ui/styles/macos-retro.css + 技术方案 §3.1
+   决策记录(2026-11-20 陈晓玮)：
+     - Q2 destructive 允许灰色例外 #7b7b7b
+     - Q4 动画统一 75ms，steps()/linear 缓动
+     - 描边双制式：外框 2px / 内线 1px
+   ============================================================ */
+
+/* 像素点阵字体 import 已上提至 style.css 顶部（@import 必须位于最前，打包器会丢弃非法位置的 import） */
+
+/* ---------- 1. Tailwind v4 主题 token ---------- */
+@theme {
+  /* 色彩：单色黑白灰 */
+  --color-retro-ink: #000000;
+  --color-retro-paper: #ffffff;
+  --color-retro-gray: #c6c6c6;          /* Win95 face 控件灰 */
+  --color-retro-gray-light: #e8e8e8;    /* hover 浅灰 */
+  --color-retro-gray-dark: #7b7b7b;     /* 禁用/阴影线/destructive 例外灰 */
+  --color-retro-dither: #d4d4d4;        /* 抖动灰底 */
+
+  /* 字体：全局默认字体切到像素点阵 */
+  --font-pixel: 'VT323', 'Press Start 2P', 'MS Gothic', 'SimSun', ui-monospace, 'Courier New', monospace;
+  --font-pixel-display: 'Press Start 2P', 'VT323', 'MS Gothic', 'SimSun', ui-monospace, monospace;
+  --font-sans: var(--font-pixel);
+
+  /* 硬阴影：只允许实心位移黑影，无 blur */
+  --shadow-retro: 4px 4px 0 0 #000;
+  --shadow-retro-sm: 2px 2px 0 0 #000;
+  --shadow-retro-press: 0px 0px 0 0 #000;
+
+  /* 圆角一票否决：radius 全档位归零 */
+  --radius: 0rem;
+  --radius-sm: 0rem;
+  --radius-md: 0rem;
+  --radius-lg: 0rem;
+  --radius-xl: 0rem;
+  --radius-2xl: 0rem;
+  --radius-3xl: 0rem;
+  --radius-4xl: 0rem;
+}
+
+/* ---------- 2. shadcn 语义变量覆盖（oklch 格式，适配目标项目） ---------- */
+:root {
+  --background: oklch(1 0 0);
+  --foreground: oklch(0 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0 0 0);
+  --primary: oklch(0 0 0);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.8 0 0);      /* ≈ #c6c6c6 控件灰 */
+  --secondary-foreground: oklch(0 0 0);
+  --muted: oklch(0.92 0 0);         /* ≈ #e8e8e8 */
+  --muted-foreground: oklch(0.52 0 0); /* ≈ #7b7b7b */
+  --accent: oklch(0.92 0 0);
+  --accent-foreground: oklch(0 0 0);
+  --destructive: oklch(0.52 0 0);   /* ≈ #7b7b7b · Q2 灰色例外，全库唯一非纯黑语义色 */
+  --border: oklch(0 0 0);           /* 默认描边即纯黑 */
+  --input: oklch(0 0 0);
+  --ring: oklch(0 0 0);
+  /* chart 去彩色：5 档灰阶（技术方案 Q3） */
+  --chart-1: oklch(0 0 0);
+  --chart-2: oklch(0.52 0 0);
+  --chart-3: oklch(0.8 0 0);
+  --chart-4: oklch(0.92 0 0);
+  --chart-5: oklch(0.66 0 0);
+  --sidebar: oklch(0.92 0 0);
+  --sidebar-foreground: oklch(0 0 0);
+  --sidebar-primary: oklch(0 0 0);
+  --sidebar-primary-foreground: oklch(1 0 0);
+  --sidebar-accent: oklch(0.8 0 0);
+  --sidebar-accent-foreground: oklch(0 0 0);
+  --sidebar-border: oklch(0 0 0);
+  --sidebar-ring: oklch(0 0 0);
+}
+
+.dark {
+  /* 反相模式：黑底白线，仍是单色 */
+  --background: oklch(0 0 0);
+  --foreground: oklch(1 0 0);
+  --card: oklch(0 0 0);
+  --card-foreground: oklch(1 0 0);
+  --popover: oklch(0 0 0);
+  --popover-foreground: oklch(1 0 0);
+  --primary: oklch(1 0 0);
+  --primary-foreground: oklch(0 0 0);
+  --secondary: oklch(0.52 0 0);
+  --secondary-foreground: oklch(1 0 0);
+  --muted: oklch(0.25 0 0);
+  --muted-foreground: oklch(0.8 0 0);
+  --accent: oklch(0.25 0 0);
+  --accent-foreground: oklch(1 0 0);
+  --destructive: oklch(0.8 0 0);
+  --border: oklch(1 0 0);
+  --input: oklch(1 0 0);
+  --ring: oklch(1 0 0);
+  --chart-1: oklch(1 0 0);
+  --chart-2: oklch(0.8 0 0);
+  --chart-3: oklch(0.66 0 0);
+  --chart-4: oklch(0.52 0 0);
+  --chart-5: oklch(0.35 0 0);
+  --sidebar: oklch(0.15 0 0);
+  --sidebar-foreground: oklch(1 0 0);
+  --sidebar-primary: oklch(1 0 0);
+  --sidebar-primary-foreground: oklch(0 0 0);
+  --sidebar-accent: oklch(0.25 0 0);
+  --sidebar-accent-foreground: oklch(1 0 0);
+  --sidebar-border: oklch(1 0 0);
+  --sidebar-ring: oklch(1 0 0);
+}
+
+/* ---------- 3. 页面底层质感：早期 Mac 显示器浅灰 + 24px 细网格 ---------- */
+html,
+body {
+  font-family: var(--font-pixel);
+  background-color: #d4d4d4;
+  background-image:
+    linear-gradient(#bdbdbd 1px, transparent 1px),
+    linear-gradient(90deg, #bdbdbd 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.dark html,
+html.dark,
+html.dark body {
+  background-color: #000;
+  background-image:
+    linear-gradient(#1a1a1a 1px, transparent 1px),
+    linear-gradient(90deg, #1a1a1a 1px, transparent 1px);
+}
+
+::selection {
+  background: #000;
+  color: #fff;
+}
+
+.dark ::selection {
+  background: #fff;
+  color: #000;
+}
+
+/* ---------- 4. 全局铁律（未分层规则，天然压过 Tailwind 分层 utilities） ---------- */
+
+/* 4.1 直角一票否决：所有组件根节点无圆角（含 rounded-full 头像/滑块拇指） */
+[data-slot] {
+  border-radius: 0;
+}
+
+/* 4.2 焦点：点阵虚线黑框，禁用彩色/弥散 ring */
+:focus-visible {
+  outline: 2px dashed #000;
+  outline-offset: 2px;
+}
+.dark :focus-visible {
+  outline-color: #fff;
+}
+
+/* 4.3 动画克制（Q4）：全局压到 75ms，steps/linear 机械感 */
+[data-slot],
+[data-slot] * {
+  transition-duration: 75ms;
+  animation-duration: 150ms;
+}
+
+/* 4.4 描边双制式 · 外框 2px：控件与浮层容器 */
+[data-slot="card"],
+[data-slot="input"],
+[data-slot="textarea"],
+[data-slot="native-select"],
+[data-slot="select-trigger"],
+[data-slot="combobox"],
+[data-slot="checkbox"],
+[data-slot="radio-group-item"],
+[data-slot="switch"],
+[data-slot="slider"],
+[data-slot="progress"],
+[data-slot="alert"],
+[data-slot="dialog-content"],
+[data-slot="alert-dialog-content"],
+[data-slot="sheet-content"],
+[data-slot="drawer-content"],
+[data-slot="popover-content"],
+[data-slot="hover-card-content"],
+[data-slot="dropdown-menu-content"],
+[data-slot="context-menu-content"],
+[data-slot="menubar-content"],
+[data-slot="select-content"],
+[data-slot="command"],
+[data-slot="tags-input"],
+[data-slot="pin-input-slot"],
+[data-slot="input-otp-slot"],
+[data-slot="kbd"],
+[data-slot="empty"] {
+  border-width: 2px;
+}
+
+/* 4.5 硬阴影：浮层菜单 4px，窗口类 6px（P2 窗口化） */
+[data-slot="card"],
+[data-slot="popover-content"],
+[data-slot="hover-card-content"],
+[data-slot="dropdown-menu-content"],
+[data-slot="context-menu-content"],
+[data-slot="menubar-content"],
+[data-slot="select-content"],
+[data-slot="command"] {
+  box-shadow: 4px 4px 0 0 #000;
+}
+[data-slot="dialog-content"],
+[data-slot="alert-dialog-content"] {
+  box-shadow: 6px 6px 0 0 #000;
+}
+
+/* tooltip：经典白底粗黑框 + 3px 硬影（源库 tooltip.tsx） */
+[data-slot="tooltip-content"] {
+  border: 2px solid #000;
+  border-radius: 0;
+  background: #fff;
+  color: #000;
+  box-shadow: 3px 3px 0 0 #000;
+}
+
+/* 4.6 选中态黑底白字强反差（复选/单选/开关除外：开关槽用马赛克抖动灰，由组件自身控制） */
+[data-slot="tabs-trigger"][data-state="active"],
+[data-slot="toggle"][data-state="on"],
+[data-slot="toggle-group-item"][data-state="on"],
+[data-slot="pagination-link"][data-active="true"] {
+  background-color: #000;
+  color: #fff;
+  border-color: #000;
+}
+
+/* 浮层菜单项 hover：黑条反白（reka-ui data-highlighted） */
+[data-slot="dropdown-menu-item"][data-highlighted],
+[data-slot="dropdown-menu-sub-trigger"][data-highlighted],
+[data-slot="dropdown-menu-checkbox-item"][data-highlighted],
+[data-slot="dropdown-menu-radio-item"][data-highlighted],
+[data-slot="context-menu-item"][data-highlighted],
+[data-slot="context-menu-sub-trigger"][data-highlighted],
+[data-slot="context-menu-checkbox-item"][data-highlighted],
+[data-slot="context-menu-radio-item"][data-highlighted],
+[data-slot="menubar-item"][data-highlighted],
+[data-slot="menubar-sub-trigger"][data-highlighted],
+[data-slot="menubar-checkbox-item"][data-highlighted],
+[data-slot="menubar-radio-item"][data-highlighted],
+[data-slot="select-item"][data-highlighted],
+[data-slot="combobox-item"][data-highlighted],
+[data-slot="command-item"][data-highlighted] {
+  background-color: #000;
+  color: #fff;
+}
+
+[data-slot="select-trigger"][data-placeholder-visible="true"],
+[data-slot="select-item"] [data-slot="select-item-text"] {
+  color: inherit;
+}
+
+/* 4.7 表单控件复古底 */
+[data-slot="input"],
+[data-slot="textarea"],
+[data-slot="native-select"],
+[data-slot="select-trigger"],
+[data-slot="combobox"],
+[data-slot="tags-input"],
+[data-slot="pin-input-slot"],
+[data-slot="input-otp-slot"] {
+  background-color: #fff;
+  border-color: #000;
+}
+
+.dark [data-slot="input"],
+.dark [data-slot="textarea"],
+.dark [data-slot="native-select"],
+.dark [data-slot="select-trigger"] {
+  background-color: #000;
+  border-color: #fff;
+}
+
+/* 4.8 progress：黑段白底（分段像素化留给 L2） */
+[data-slot="progress"] {
+  background-color: #fff;
+  border-color: #000;
+}
+[data-slot="progress-indicator"] {
+  background-color: #000;
+}
+
+/* 4.9 slider / 4.10 skeleton —— P1 后由组件自身控制，L1 不再覆盖（避免未分层规则压过组件 class） */
+
+/* 4.11 avatar：方形黑描边 */
+[data-slot="avatar"],
+[data-slot="avatar-fallback"],
+[data-slot="avatar-image"] {
+  border-radius: 0;
+}
+[data-slot="avatar"] {
+  border: 2px solid #000;
+  background-color: #fff;
+}
+
+/* 4.12 badge/kbd：直角黑框 */
+[data-slot="badge"],
+[data-slot="kbd"] {
+  border: 2px solid #000;
+  border-radius: 0;
+}
+[data-slot="badge"][data-variant="default"] {
+  background-color: #000;
+  color: #fff;
+}
+
+/* ---------- 5. 复古质感工具箱（L2/L3 组件按需引用的全局类） ---------- */
+
+/* 标题栏细水平条纹（经典 Mac title bar） */
+.retro-stripes {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    #000 0px, #000 1px,
+    #fff 1px, #fff 4px
+  );
+}
+
+/* 1px 棋盘抖动纹理（占位/禁用/背景块） */
+.retro-dither {
+  background-image: repeating-conic-gradient(#000 0% 25%, #fff 0% 50%);
+  background-size: 4px 4px;
+}
+.retro-dither-soft {
+  background-image: repeating-conic-gradient(#c6c6c6 0% 25%, #fff 0% 50%);
+  background-size: 4px 4px;
+}
+
+/* Win95 下压式双边框浮雕（按钮/拇指/面板通用） */
+.retro-bevel {
+  border: 2px solid #000;
+  border-radius: 0;
+  box-shadow:
+    inset -2px -2px 0 0 #7b7b7b,
+    inset 2px 2px 0 0 #fff;
+  background: #c6c6c6;
+}
+.retro-bevel:active,
+.retro-bevel[data-pressed="true"],
+.retro-bevel[data-state="on"] {
+  box-shadow:
+    inset 2px 2px 0 0 #7b7b7b,
+    inset -2px -2px 0 0 #fff;
+}
+
+/* 键盘焦点显式类（个别组件不想吃全局 dashed 时的局部选择） */
+.retro-focus:focus-visible {
+  outline: 2px dashed #000;
+  outline-offset: 2px;
+}
+
+/* CRT 扫描线滤镜 —— 混搭开关，默认不加（技术方案 §7） */
+.retro-crt::after {
+  content: '';
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  background: repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0.06) 0 1px, transparent 1px 3px);
+  z-index: 999;
+}
+
+/* ---------- 6. 老式滚动条（上下箭头 + 浮雕方块拇指） ---------- */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #000 #e8e8e8;
+}
+::-webkit-scrollbar {
+  width: 18px;
+  height: 18px;
+}
+::-webkit-scrollbar-track {
+  background: #e8e8e8;
+  background-image: repeating-conic-gradient(#d4d4d4 0% 25%, #e8e8e8 0% 50%);
+  background-size: 2px 2px;
+  border-left: 2px solid #000;
+}
+::-webkit-scrollbar-thumb {
+  background: #c6c6c6;
+  border: 2px solid #000;
+  box-shadow: inset -2px -2px 0 0 #7b7b7b, inset 2px 2px 0 0 #fff;
+}
+::-webkit-scrollbar-button:vertical:end:decrease,
+::-webkit-scrollbar-button:vertical:start:increment {
+  display: none;
+}
+::-webkit-scrollbar-button:vertical {
+  height: 18px;
+  background: #c6c6c6;
+  border: 2px solid #000;
+}
+::-webkit-scrollbar-button:vertical:end:increment {
+  background-image:
+    linear-gradient(45deg, transparent 45%, #000 45% 55%, transparent 55%),
+    linear-gradient(-45deg, transparent 45%, #000 45% 55%, transparent 55%);
+  background-position: center;
+}
+::-webkit-scrollbar-button:vertical:start:decrement {
+  background-image:
+    linear-gradient(135deg, transparent 45%, #000 45% 55%, transparent 55%),
+    linear-gradient(-135deg, transparent 45%, #000 45% 55%, transparent 55%);
+}
+
+
+/* ---------- 7. P4 扫尾：sonner 吐司复古化（Q2：错误=灰） ---------- */
+[data-sonner-toaster] {
+  font-family: var(--font-pixel);
+}
+[data-sonner-toast] {
+  border-radius: 0;
+  border: 2px solid #000;
+  background: #fff;
+  color: #000;
+  box-shadow: 4px 4px 0 0 #000;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  transition-duration: 75ms;
+}
+[data-sonner-toast][data-variant="error"],
+[data-sonner-toast][data-type="error"] {
+  background: #7b7b7b;
+  color: #fff;
+}
+[data-sonner-toast] [data-button] {
+  border: 2px solid #000;
+  background: #c6c6c6;
+  color: #000;
+  border-radius: 0;
+}
